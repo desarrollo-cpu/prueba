@@ -7,6 +7,52 @@ const state = {
   }
 };
 
+// Variables de saldo de cuenta de ahorros
+let saldoBase = 20468.32;
+const incremento = 445.83;
+let saldoAhorros = saldoBase + incremento;
+
+function updateSavingsDOM() {
+  const formattedBalance = '$' + saldoAhorros.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  const savingsBalanceEl = document.getElementById('savings-balance');
+  if (savingsBalanceEl) {
+    savingsBalanceEl.setAttribute('data-value', formattedBalance);
+    if (savingsBalanceEl.textContent !== '$**.**') {
+      savingsBalanceEl.textContent = formattedBalance;
+    }
+  }
+
+  const savingsTotalEl = document.getElementById('savings-total');
+  if (savingsTotalEl) {
+    savingsTotalEl.setAttribute('data-value', formattedBalance);
+    if (savingsTotalEl.textContent !== '$**.**') {
+      savingsTotalEl.textContent = formattedBalance;
+    }
+  }
+
+  const detailCardBalanceEl = document.getElementById('detail-card-balance-val');
+  if (detailCardBalanceEl) {
+    detailCardBalanceEl.textContent = formattedBalance;
+  }
+
+  const detailCardTotalEl = document.getElementById('detail-card-total-val');
+  if (detailCardTotalEl) {
+    detailCardTotalEl.textContent = formattedBalance;
+  }
+
+  const masivoSelectOption = document.querySelector('#masivo-origin-account option[value="1071501339"]');
+  if (masivoSelectOption) {
+    masivoSelectOption.textContent = `Cuenta de ahorros (1071501339) - Francisco Vázquez - ${formattedBalance}`;
+  }
+}
+
+// Inicializar el saldo al cargar el script
+updateSavingsDOM();
+
 // ==========================================================================
 // FUNCIONES DE LOGIN
 // ==========================================================================
@@ -582,7 +628,7 @@ function showAccountDetails(cardElement) {
     //     </div>
     //     <div class="movimiento-right">
     //       <span class="movimiento-amount text-green">+$1,500.00</span>
-    //       <span class="movimiento-balance">${isHidden ? '$**.**' : '$20,468.32'}</span>
+    //       <span class="movimiento-balance">${isHidden ? '$**.**' : '$' + saldoAhorros.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
     //     </div>
     //   </div>
     //   <div class="movimiento-item">
@@ -1358,19 +1404,8 @@ function goMasivoToStep3() {
   }
 
   // Descontar saldo
-  const newBalance = currentBalance - masivoTotalAmount;
-  savingsBalanceEl.setAttribute('data-value', '$' + newBalance.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }));
-
-  // Si los saldos no están ocultos en el dashboard, actualizar visualmente
-  if (savingsBalanceEl.textContent !== '$**.**') {
-    savingsBalanceEl.textContent = '$' + newBalance.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-  }
+  saldoAhorros = currentBalance - masivoTotalAmount;
+  updateSavingsDOM();
 
   // Registrar movimiento en el historial si es necesario (el dashboard se refresca dinámicamente)
   // Actualizar stepper
@@ -1486,18 +1521,8 @@ function sendRetiroUnregistered(event) {
         return;
       }
 
-      const newBalance = currentBalance - amount;
-      balanceEl.setAttribute('data-value', '$' + newBalance.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }));
-
-      if (balanceEl.textContent !== '$**.**') {
-        balanceEl.textContent = '$' + newBalance.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        });
-      }
+      saldoAhorros = currentBalance - amount;
+      updateSavingsDOM();
     }
 
     alert(`¡Solicitud de Retiro Creada!\nSe ha enviado un código de seguridad OTP de 6 dígitos mediante SMS al número ${phone} para efectuar el retiro en cualquier cajero automático del Banco del Pacífico.`);
