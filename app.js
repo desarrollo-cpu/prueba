@@ -8,7 +8,7 @@ const state = {
 };
 
 // Variables de saldo de cuenta de ahorros
-let saldoBase = 20468.32;
+let saldoBase = 22468.32;
 const incremento = 445.83;
 let saldoAhorros = saldoBase + incremento;
 
